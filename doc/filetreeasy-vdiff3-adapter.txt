@@ -1,0 +1,63 @@
+*filetreeasy-vdiff3-adapter.txt*   vdiff3 sessions from the filetreeasy tree
+
+==============================================================================
+1. INTRODUCTION                                  *filetreeasy-vdiff3-adapter*
+
+filetreeasy.nvim plugin opening vdiff3.nvim sessions from the file tree.
+Requires filetreeasy.nvim (with `filetreeasy.plugins.git`) and vdiff3.nvim.
+
+The adapter is a filetreeasy plugin, placed after the git plugin in the
+plugins list of filetreeasy: >lua
+  require("filetreeasy").setup({
+    plugins = {
+      require("filetreeasy.plugins.git"),
+      require("filetreeasy.plugins.pick_win"),
+      require("filetreeasy-vdiff3-adapter"),
+    },
+  })
+<
+==============================================================================
+2. TREE                                     *filetreeasy-vdiff3-adapter-tree*
+
+[Resolve] ~
+  Shown after a conflicted file. A click opens the vdiff3 merge of the file
+  (`require("vdiff3.git").merge_conflict()`).
+
+Git status icon ~
+  A click on the icon of the git plugin:
+    conflict             merge of the file, as [Resolve]
+    staged, renamed      `:Gitvdiff --cached -- <path>`
+    modified, deleted    `:Gitvdiff HEAD -- <path>`
+    untracked, ignored   nothing (message)
+
+=                                        *filetreeasy-vdiff3-adapter-compare*
+  Popup asking for the path to compare the file or directory under the
+  cursor with. A relative path is taken from the directory of the node. The
+  status of the line is shown after it (missing path, kind mismatch...).
+  <CR> or `:w` opens the vdiff3 diff of the node (left) and the path
+  (right); `:q` cancels.
+
+==============================================================================
+3. CONFIGURATION                          *filetreeasy-vdiff3-adapter-config*
+>lua
+  require("filetreeasy-vdiff3-adapter").setup({
+    keys = {
+      compare = "=",  -- a key, a list of keys, or false
+    },
+  })
+<
+Color of the button (treeasy class "filetreeasy"): `vdiff3_resolve`.
+
+==============================================================================
+4. API                                       *filetreeasy-vdiff3-adapter-api*
+
+require("filetreeasy-vdiff3-adapter").resolve({path})
+  vdiff3 merge of the conflicted file {path}.
+
+require("filetreeasy-vdiff3-adapter").git_diff({path}, {status})
+  Action of the status icon for {path} with the filetreeasy git {status}.
+
+require("filetreeasy-vdiff3-adapter").compare({path})
+  Compare popup for {path}.
+
+ vim:tw=78:ts=8:ft=help:norl:
